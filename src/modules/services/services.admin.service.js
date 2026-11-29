@@ -251,6 +251,18 @@ export async function processAdminServiceRequest({
     throw makeError("A rejection reason is required.", 400);
   }
 
+  // Retrieve the request before updating its status.
+  const existingRequest = await findAdminServiceRequest(requestId);
+
+  if (!existingRequest) {
+    throw makeError("Service request not found.", 404);
+  }
+
+  const previousStatus = String(
+    existingRequest.status || ""
+  ).toUpperCase();
+
+  // Update the request.
   const updated = await updateAdminServiceRequestStatus({
     requestId,
     adminId,
@@ -258,13 +270,60 @@ export async function processAdminServiceRequest({
     adminNotes: adminNotes
       ? String(adminNotes).trim()
       : null,
-    rejectionReason: status === "REJECTED"
-      ? String(rejectionReason).trim()
-      : null,
+    rejectionReason:
+      status === "REJECTED"
+        ? String(rejectionReason).trim()
+        : null,
   });
 
   if (!updated) {
     throw makeError("Service request not found.", 404);
+  }
+
+  // Create a notification only when the status changes.
+  if (previousStatus !== status) {
+    const serviceName = updated.service_type;
+
+    let notificationTitle = "";
+    let notificationMessage = "";
+
+    switch (status) {
+      case "UNDER_REVIEW":
+        notificationTitle = "Service Request Under Review";
+        notificationMessage =
+          `Your ${serviceName} application (${updated.reference}) is now under review by our team.`;
+        break;
+
+      case "PROCESSING":
+        notificationTitle = "Service Request Processing";
+        notificationMessage =
+          `Your ${serviceName} application (${updated.reference}) is now being processed.`;
+        break;
+
+      case "REJECTED":
+        notificationTitle = "Service Request Rejected";
+        notificationMessage =
+          `Your ${serviceName} application (${updated.reference}) was rejected. Reason: ${String(rejectionReason).trim()}`;
+        break;
+    }
+
+    await createNotification({
+      userId: updated.user_id,
+      title: notificationTitle,
+      message: notificationMessage,
+      type: "INFO",
+      metadata: {
+        serviceRequestId: updated.id,
+        reference: updated.reference,
+        serviceType: updated.service_type,
+        entityType: updated.entity_type,
+        status: updated.status,
+        rejectionReason:
+          status === "REJECTED"
+            ? String(rejectionReason).trim()
+            : null,
+      },
+    });
   }
 
   return updated;
@@ -411,6 +470,8 @@ export async function uploadCompletedServiceDocuments({
           serviceRequestId: request.id,
           reference: request.reference,
           serviceType: request.service_type,
+          entityType: request.entity_type,
+          status: "COMPLETED",
         },
       },
       client
