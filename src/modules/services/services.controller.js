@@ -1,4 +1,3 @@
-
 import {
   submitCacServiceRequest,
   submitTinServiceRequest,
@@ -40,7 +39,7 @@ function sendError(res, error, fallbackMessage) {
 }
 
 // =========================================================
-// SUBMIT CAC REQUEST — EXISTING
+// CAC — EXISTING IMPLEMENTATION, UNCHANGED
 // =========================================================
 
 export async function submitCacRequestController(req, res) {
@@ -88,6 +87,15 @@ export async function submitTinRequestController(req, res) {
       });
     }
 
+    console.log("[TIN UPLOAD DEBUG]", {
+      contentType: req.headers["content-type"],
+      filesIsArray: Array.isArray(req.files),
+      fileCount: Array.isArray(req.files)
+        ? req.files.length
+        : null,
+      bodyKeys: Object.keys(req.body || {}),
+    });
+
     const result = await submitTinServiceRequest({
       userId,
       body: req.body,
@@ -121,6 +129,15 @@ export async function submitScumlRequestController(req, res) {
         message: "Authentication required.",
       });
     }
+
+    console.log("[SCUML UPLOAD DEBUG]", {
+      contentType: req.headers["content-type"],
+      filesIsArray: Array.isArray(req.files),
+      fileCount: Array.isArray(req.files)
+        ? req.files.length
+        : null,
+      bodyKeys: Object.keys(req.body || {}),
+    });
 
     const result = await submitScumlServiceRequest({
       userId,
