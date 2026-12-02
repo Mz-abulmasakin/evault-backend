@@ -1,6 +1,8 @@
 
 import {
   submitCacServiceRequest,
+  submitTinServiceRequest,
+  submitScumlServiceRequest,
   getCustomerServiceRequests,
   getCustomerServiceRequestDetails,
   getCustomerServiceDocumentDownload,
@@ -38,7 +40,7 @@ function sendError(res, error, fallbackMessage) {
 }
 
 // =========================================================
-// SUBMIT CAC REQUEST
+// SUBMIT CAC REQUEST — EXISTING
 // =========================================================
 
 export async function submitCacRequestController(req, res) {
@@ -67,6 +69,74 @@ export async function submitCacRequestController(req, res) {
       res,
       error,
       "Failed to submit CAC registration request."
+    );
+  }
+}
+
+// =========================================================
+// SUBMIT TIN REQUEST
+// =========================================================
+
+export async function submitTinRequestController(req, res) {
+  try {
+    const userId = getUserId(req);
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required.",
+      });
+    }
+
+    const result = await submitTinServiceRequest({
+      userId,
+      body: req.body,
+      files: req.files || [],
+    });
+
+    return res.status(201).json({
+      success: true,
+      ...result,
+    });
+  } catch (error) {
+    return sendError(
+      res,
+      error,
+      "Failed to submit TIN registration request."
+    );
+  }
+}
+
+// =========================================================
+// SUBMIT SCUML REQUEST
+// =========================================================
+
+export async function submitScumlRequestController(req, res) {
+  try {
+    const userId = getUserId(req);
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required.",
+      });
+    }
+
+    const result = await submitScumlServiceRequest({
+      userId,
+      body: req.body,
+      files: req.files || [],
+    });
+
+    return res.status(201).json({
+      success: true,
+      ...result,
+    });
+  } catch (error) {
+    return sendError(
+      res,
+      error,
+      "Failed to submit SCUML request."
     );
   }
 }

@@ -4,6 +4,7 @@ import multer from "multer";
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const MAX_PERSONNEL = 10;
 const MAX_ADMIN_DOCUMENTS = 10;
+const MAX_STATUTORY_DOCUMENTS = 10;
 
 const allowedMimeTypes = [
   "image/jpeg",
@@ -55,6 +56,27 @@ const personnelUpload = multer({
 
 export const uploadCacPersonnelDocuments =
   personnelUpload.fields(personnelFields);
+
+// =========================================================
+// TIN AND SCUML CUSTOMER DOCUMENT UPLOAD
+// =========================================================
+
+const statutoryDocumentUpload = multer({
+  storage,
+  limits: {
+    fileSize: MAX_FILE_SIZE,
+    files: MAX_STATUTORY_DOCUMENTS,
+    fields: 50,
+    fieldSize: 1024 * 1024,
+  },
+  fileFilter,
+});
+
+export const uploadStatutoryDocuments =
+  statutoryDocumentUpload.array(
+    "documents",
+    MAX_STATUTORY_DOCUMENTS
+  );
 
 // =========================================================
 // ADMIN COMPLETED SERVICE DOCUMENT UPLOAD

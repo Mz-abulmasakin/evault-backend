@@ -5,10 +5,13 @@ import { authMiddleware } from "../../middleware/auth.middleware.js";
 
 import {
   uploadCacPersonnelDocuments,
+  uploadStatutoryDocuments,
 } from "../../middleware/document-upload.middleware.js";
 
 import {
   submitCacRequestController,
+  submitTinRequestController,
+  submitScumlRequestController,
   listCustomerServiceRequests,
   getCustomerServiceRequestController,
   getCustomerServiceDocumentController,
@@ -16,12 +19,10 @@ import {
 
 const router = express.Router();
 
-// All customer service endpoints require authentication
 router.use(authMiddleware);
 
 // =========================================================
-// SUBMIT CAC SERVICE REQUEST
-// POST /requests/cac
+// CAC — EXISTING ROUTE, UNCHANGED
 // =========================================================
 
 router.post(
@@ -31,8 +32,27 @@ router.post(
 );
 
 // =========================================================
-// LIST CUSTOMER SERVICE REQUESTS
-// GET /requests
+// TIN
+// =========================================================
+
+router.post(
+  "/requests/tin",
+  uploadStatutoryDocuments,
+  submitTinRequestController
+);
+
+// =========================================================
+// SCUML
+// =========================================================
+
+router.post(
+  "/requests/scuml",
+  uploadStatutoryDocuments,
+  submitScumlRequestController
+);
+
+// =========================================================
+// CUSTOMER SERVICE HISTORY
 // =========================================================
 
 router.get(
@@ -40,20 +60,10 @@ router.get(
   listCustomerServiceRequests
 );
 
-// =========================================================
-// GET ONE CUSTOMER SERVICE REQUEST
-// GET /requests/:requestId
-// =========================================================
-
 router.get(
   "/requests/:requestId",
   getCustomerServiceRequestController
 );
-
-// =========================================================
-// DOWNLOAD CUSTOMER-VISIBLE DOCUMENT
-// GET /requests/:requestId/documents/:documentId/download
-// =========================================================
 
 router.get(
   "/requests/:requestId/documents/:documentId/download",
